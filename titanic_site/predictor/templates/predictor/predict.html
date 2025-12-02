@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Predictor</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #1b263b, #0d1b2a);
+            min-height: 100vh;
+            color: #e0e6ed;
+        }
+
+        .card {
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: radial-gradient(circle at top, #1b263b, #0b1724);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-body {
+            padding: 2.25rem;
+        }
+
+        .page-title {
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 700;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .side-title {
+            color: #E7E7E7
+        }
+
+        .about-title {
+            color: #4fb0ff;
+        }
+
+        label.form-label {
+            font-weight: 500;
+            color: #b7c2d0;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: #101826;
+            border-color: #23344d;
+            color: #e0e6ed;
+        }
+
+        .form-select {
+            color: #b7c2d0;
+        }
+
+        .form-select option {
+            background-color: #101826;
+            color: #b7c2d0;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #1a2332;
+            border-color: #4fb0ff;
+            box-shadow: 0 0 0 0.2rem rgba(79, 176, 255, 0.25);
+            color: #e0e6ed;
+        }
+
+        .form-select:focus {
+            color: #b7c2d0;
+        }
+
+        .form-text {
+            color: #9ca9bf;
+        }
+
+        .side-text {
+            color: #b7c2d0;
+        }
+
+        .soft-border {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .info-btn {
+            border-radius: 50%;
+            width: 1.2rem;
+            height: 1.2rem;
+            padding: 0;
+            font-size: 0.65rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4fb0ff, #38b6ff);
+            border: none;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3a9be0, #1f9bff);
+        }
+
+        .btn-clear {
+            background-color: #2a3441;
+            border: 1px solid #3a4553;
+            color: #b7c2d0;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .btn-clear:hover {
+            background-color: #3a4553;
+            border-color: #4a5563;
+            color: #cfd6e0;
+        }
+
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-color: rgba(46, 204, 113, 0.4);
+            color: #a8f0c5;
+        }
+
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.08);
+            border-color: rgba(231, 76, 60, 0.4);
+            color: #f4b0aa;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg">
+                    <div class="card-body">
+                        <h1 class="page-title h4 mb-4 text-center">Titanic Survival Predictor</h1>
+                        <div class="row g-4">
+                            <div class="col-lg-6 border-end soft-border">
+                                <form method="post" novalidate id="predictionForm">
+                                    {% csrf_token %}
+                                    {% for field in form %}
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <label class="form-label mb-0">{{ field.label }}</label>
+                                            {% if field.help_text %}
+                                            <button type="button" class="btn btn-outline-info btn-sm info-btn"
+                                                data-bs-toggle="tooltip" data-bs-placement="left"
+                                                title="{{ field.help_text }}">
+                                                i
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                        {{ field }}
+                                        {% if field.errors %}
+                                        <div class="text-danger small">{{ field.errors|striptags }}</div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary flex-fill">Predict</button>
+                                        <button type="button" class="btn btn-clear flex-fill"
+                                            onclick="clearForm()">Clear</button>
+                                    </div>
+                                </form>
+
+                                {% if result %}
+                                <div
+                                    class="alert mt-4 {% if result.survived %}alert-success{% else %}alert-danger{% endif %}">
+                                    {% if result.survived %}
+                                    Passenger is likely to <strong>survive</strong>.
+                                    {% else %}
+                                    Passenger is likely to <strong>not survive</strong>.
+                                    {% endif %}
+                                    {% if result.probability %}
+                                    <div class="mt-2">
+                                        Survival probability: <strong>{{ result.probability|floatformat:2 }}%</strong>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3 text-center">
+                                    <img src="{% static 'predictor/titanic.jpg' %}" alt="Illustration of the Titanic"
+                                        class="img-fluid rounded shadow-sm"
+                                        style="max-height: 220px; object-fit: cover;"
+                                        onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'220\'%3E%3Crect width=\'400\' height=\'220\' fill=\'%23101826\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dominant-baseline=\'middle\' fill=\'%239ca9bf\' font-size=\'14\'%3EPlace your image at:%3C/text%3E%3Ctext x=\'50%25\' y=\'60%25\' text-anchor=\'middle\' dominant-baseline=\'middle\' fill=\'%236b7a99\' font-size=\'12\'%3Epredictor/static/predictor/titanic.jpg%3C/text%3E%3C/svg%3E';" />
+                                </div>
+                                <div class="mb-3">
+                                    <p class="small side-text mb-2">
+                                        The RMS Titanic was a British passenger liner that sank in the North Atlantic
+                                        Ocean on 15 April 1912, after striking an iceberg during her maiden voyage from
+                                        Southampton to New York City. Of the estimated 2,224 passengers and crew aboard,
+                                        more than 1,500 died, making it one of the deadliest commercial peacetime
+                                        maritime disasters in modern history.
+                                    </p>
+                                    <p class="small side-text mb-0">
+                                        The disaster highlighted the importance of lifeboat capacity, emergency
+                                        procedures, and social class differences in survival rates. This predictor uses
+                                        machine learning to estimate survival probability based on passenger
+                                        characteristics from the historical dataset.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-top soft-border pt-4 mt-4">
+                            <h2 class="h6 text-uppercase about-title mb-2">About this app</h2>
+                            <p class="small mb-2 side-text">
+                                This predictor is trained on the original Titanic passenger data. It estimates the
+                                chance that a passenger with the details you enter would survive the disaster.
+                            </p>
+                            <p class="small mb-0 side-text">
+                                The model looks at ticket class, sex, age, family travelling with them and ticket
+                                fare, then combines these factors to produce a survival probability.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        function clearForm() {
+            const form = document.getElementById('predictionForm');
+            if (form) {
+                // Clear all input fields (number, text, etc.)
+                const inputs = form.querySelectorAll('input');
+                inputs.forEach(function (input) {
+                    if (input.type !== 'hidden' && input.type !== 'submit' && input.type !== 'button') {
+                        input.value = '';
+                    }
+                });
+
+                // Reset select dropdowns to first option
+                const selects = form.querySelectorAll('select');
+                selects.forEach(function (select) {
+                    if (select.options.length > 0) {
+                        select.selectedIndex = 0;
+                    }
+                });
+            }
+
+            // Remove result alert
+            const resultAlert = document.querySelector('.alert-success, .alert-danger');
+            if (resultAlert) {
+                resultAlert.remove();
+            }
+        }
+    </script>
+</body>
+
+</html>
