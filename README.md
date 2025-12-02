@@ -58,51 +58,6 @@ Project/
 └── README.md                         # This file
 ```
 
-## 🔧 Installation & Setup
-
-### Prerequisites
-- Python 3.8 or higher
-- pip (Python package manager)
-
-### Steps
-
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd Project
-   ```
-
-2. **Create virtual environment** (recommended)
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run database migrations**
-   ```bash
-   cd titanic_site
-   python manage.py migrate
-   ```
-
-5. **Train the model** (optional - model is already included)
-   ```bash
-   cd predictor/ml
-   python train_pipeline.py
-   ```
-
-6. **Start the development server**
-   ```bash
-   cd titanic_site
-   python manage.py runserver
-   ```
-
-7. **Access the application**
-   - Open your browser and navigate to `http://127.0.0.1:8000/`
 
 ## 📈 Model Training
 
@@ -156,17 +111,8 @@ This will:
 - **Recall**: 71.0% (Survived), 88.2% (Not Survived)
 - **F1-Score**: 74.8% (Survived), 85.5% (Not Survived)
 
-## 📄 License
 
-This project is open source and available for educational purposes.
 
-## 👤 Author
 
-[Your Name]
-
-## 🙏 Acknowledgments
-
-- Kaggle for providing the Titanic dataset
-- scikit-learn and Django communities for excellent documentation
 
 
